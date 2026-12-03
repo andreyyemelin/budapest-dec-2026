@@ -35,11 +35,8 @@
         <button type="button" id="eye" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="fa-solid fa-eye"></i></button>
       </div>
       <p id="err" class="text-xs text-rose-600 font-semibold hidden"></p>
-      <p id="ok" class="text-xs text-emerald-600 font-semibold hidden"></p>
       <button id="login-btn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl transition">Войти</button>
     </form>
-    <button id="google" class="w-full border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2"><i class="fa-brands fa-google text-rose-500"></i> Войти через Google</button>
-    <button id="reset" class="text-xs text-slate-500 hover:text-slate-800 underline">Забыли пароль?</button>
   </div>
 </div>
 
@@ -178,7 +175,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const app = initializeApp({
   apiKey:"AIzaSyDhz5Gea4R3npkd3cfQVc5t0oyFX_V_6t0", authDomain:"budapest-562f3.firebaseapp.com",
@@ -198,17 +195,12 @@ const errMap = {
   'auth/too-many-requests':'Слишком много попыток. Попробуйте позже','auth/invalid-email':'Некорректный email',
   'auth/popup-closed-by-user':'Окно входа закрыто','auth/network-request-failed':'Нет соединения с сетью','auth/unauthorized-domain':'Домен не добавлен в Firebase Auth'
 };
-const showErr = e => { $('#ok').classList.add('hidden'); const el=$('#err'); el.textContent = errMap[e.code] || ('Ошибка: '+(e.code||e.message)); el.classList.remove('hidden') };
+const showErr = e => { const el=$('#err'); el.textContent = errMap[e.code] || ('Ошибка: '+(e.code||e.message)); el.classList.remove('hidden') };
 $('#login-form').onsubmit = async e => {
   e.preventDefault(); $('#err').classList.add('hidden');
   const b=$('#login-btn'); b.disabled=true; b.textContent='Вход…';
   try{ await signInWithEmailAndPassword(auth, $('#email').value.trim(), $('#pass').value) }
   catch(err){ showErr(err) } finally { b.disabled=false; b.textContent='Войти' }
-};
-$('#google').onclick = () => signInWithPopup(auth,new GoogleAuthProvider()).catch(showErr);
-$('#reset').onclick = async () => {
-  const em=$('#email').value.trim(); if(!em) return showErr({code:'auth/invalid-email'});
-  try{ await sendPasswordResetEmail(auth,em); $('#err').classList.add('hidden'); const o=$('#ok'); o.textContent='Письмо для сброса пароля отправлено'; o.classList.remove('hidden') }catch(err){ showErr(err) }
 };
 $('#eye').onclick = () => { const p=$('#pass'); p.type = p.type==='password'?'text':'password' };
 $('#logout').onclick = () => signOut(auth);
