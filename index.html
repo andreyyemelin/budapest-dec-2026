@@ -170,6 +170,24 @@
   </div>
 </div>
 
+<!-- Upgrade announcement (shown once per user) -->
+<div id="upg" class="hidden fixed inset-0 z-[70] bg-gradient-to-br from-slate-900 via-pink-900 to-slate-900 flex items-center justify-center p-6 text-white text-center overflow-y-auto">
+  <div class="max-w-md w-full space-y-6 fade">
+    <div class="w-28 h-28 mx-auto rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-6xl animate-bounce"><i class="fa-solid fa-suitcase-rolling text-emerald-300"></i></div>
+    <div class="space-y-2">
+      <span class="inline-block text-xs font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full border border-emerald-400/30">Обновление</span>
+      <h2 class="text-3xl sm:text-4xl font-extrabold">Багаж улучшен! 🎉</h2>
+      <p class="text-slate-200">Для <b>TETIANA PRINKO</b> зарегистрированный багаж увеличен</p>
+    </div>
+    <div class="flex items-center justify-center gap-4 text-4xl font-black">
+      <span class="text-slate-400 line-through decoration-rose-400">10 кг</span>
+      <i class="fa-solid fa-arrow-right text-pink-400 text-2xl"></i>
+      <span class="text-emerald-300">20 кг</span>
+    </div>
+    <button id="upg-ok" class="w-full bg-white text-slate-900 font-bold py-3.5 rounded-xl hover:bg-slate-100 transition">Отлично!</button>
+  </div>
+</div>
+
 <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-4 py-2 rounded-xl shadow-lg opacity-0 pointer-events-none transition z-[60]"></div>
 
 <script type="module">
@@ -205,12 +223,25 @@ $('#login-form').onsubmit = async e => {
 $('#eye').onclick = () => { const p=$('#pass'); p.type = p.type==='password'?'text':'password' };
 $('#logout').onclick = () => signOut(auth);
 
+
+/* ---------- One-time upgrade announcement (per user, per browser) ---------- */
+const UPG='bag20';
+const UPG_UNTIL=new Date('2026-12-15T12:00:00+02:00'); // stops showing after this moment
+function maybeShowUpgrade(u){
+  if(Date.now()>=UPG_UNTIL) return;
+  const k=`seen_${UPG}_${u.uid}`;
+  try{ if(localStorage.getItem(k)) return }catch(e){ return }
+  try{ localStorage.setItem(k,'1') }catch(e){ return } // marked as seen immediately, so a refresh never shows it again
+  $('#upg').classList.remove('hidden'); document.body.style.overflow='hidden';
+  $('#upg-ok').onclick=()=>{ $('#upg').classList.add('hidden'); document.body.style.overflow='' };
+}
+
 let built=false;
 onAuthStateChanged(auth, u => {
   $('#loading').classList.add('hidden');
   $('#login').classList.toggle('hidden', !!u);
   $('#app').classList.toggle('hidden', !u);
-  if(u){ $('#user').innerHTML = '<i class="fa-solid fa-user mr-1"></i>'+(u.displayName||u.email); if(!built){ build(); built=true } }
+  if(u){ $('#user').innerHTML = '<i class="fa-solid fa-user mr-1"></i>'+(u.displayName||u.email); if(!built){ build(); built=true } maybeShowUpgrade(u) }
   else { $('#pass').value='' }
 });
 
@@ -219,7 +250,7 @@ const TABS=[['flight','fa-plane','Перелёт'],['hotel','fa-building-user','
 const FLIGHTS=[
  {dir:'Туда',no:'W4 2294',date:'Вторник, 15 декабря 2026',dep:'14:25',from:'Кишинёв (RMO)',fromS:'Международный аэропорт Кишинёва',arr:'15:00',to:'Будапешт (BUD)',toS:'Терминал 2B',dur:'1 ч 35 мин',pink:1},
  {dir:'Обратно',no:'W4 2293',date:'Вторник, 22 декабря 2026',dep:'15:35',from:'Будапешт (BUD)',fromS:'Терминал 2B',arr:'18:05',to:'Кишинёв (RMO)',toS:'Международный аэропорт Кишинёва',dur:'1 ч 30 мин',back:1}];
-const PAX=[{n:'YURII PRINKO',bag:null},{n:'TETIANA PRINKO',bag:'1 шт. до 10 кг'}];
+const PAX=[{n:'YURII PRINKO',bag:null},{n:'TETIANA PRINKO',bag:'1 шт. до 20 кг'}];
 const STAY=[['Прибытие','15 дек, 16:00','С 16:00 до 02:00 (умный замок)'],['Выезд','22 дек, 10:00','До 10:00'],['Длительность','7 ночей','5 гостей (макс. 6)'],['Код подтверждения','HMT5M53HWZ','Подтверждено','copy']];
 const LINKS=[['fa-compass','blue','Инфо о Будапеште','https://www.budapestinfo.hu/'],['fa-bus','purple','Транспорт BKK','https://bkk.hu/en/visiting-budapest/'],['fa-square-parking','emerald','Парковка','https://justbudapest.com/parking-in-budapest/'],['fa-cloud-sun','amber','Погода','https://www.accuweather.com/en/hu/budapest/187423/daily-weather-forecast/187423']];
 const RULES=[['fa-users','Максимум 6 гостей'],['fa-ban-smoking','Курение запрещено'],['fa-paw','Без питомцев'],['fa-volume-xmark','Тишина 22:00–08:00'],['fa-champagne-glasses','Вечеринки запрещены'],['fa-camera-retro','Без фотосъёмки']];
