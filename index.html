@@ -13,6 +13,9 @@
 <style>
 .hero{background:linear-gradient(to bottom,rgba(15,23,42,.45),rgba(15,23,42,.9)),url('https://media.cntraveller.com/photos/673763550788484ddcc59ca0/4:3/w_7284,h_5463,c_limit/Hungary-Budapest-GettyImages-2156020912.jpeg') center/cover}
 .scrollbar-none::-webkit-scrollbar{display:none}
+.blink{animation:bl 1.2s ease-in-out infinite}
+@keyframes bl{0%,100%{box-shadow:0 0 0 0 rgba(225,0,117,.55);border-color:#e10075}50%{box-shadow:0 0 0 10px rgba(225,0,117,0);border-color:#f9a8d4}}
+.blink-t{animation:bt 1s steps(2,start) infinite}@keyframes bt{to{opacity:.25}}
 .fade{animation:f .25s ease}@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media print{.no-print{display:none!important}}
 </style>
@@ -65,6 +68,7 @@
 
     <!-- FLIGHT -->
     <section data-tab="flight" class="space-y-5 fade">
+      <div id="passes"></div>
       <div class="grid sm:grid-cols-2 gap-4">
         <button data-copy="OV9Y4B" class="text-left bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between hover:border-pink-400 transition">
           <div><span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">PNR · нажмите, чтобы скопировать</span><span class="text-2xl font-black tracking-wider">OV9Y4B</span></div>
@@ -173,18 +177,13 @@
 <!-- Upgrade announcement (shown once per user) -->
 <div id="upg" class="hidden fixed inset-0 z-[70] bg-gradient-to-br from-slate-900 via-pink-900 to-slate-900 flex items-center justify-center p-6 text-white text-center overflow-y-auto">
   <div class="max-w-md w-full space-y-6 fade">
-    <div class="w-28 h-28 mx-auto rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-6xl animate-bounce"><i class="fa-solid fa-suitcase-rolling text-emerald-300"></i></div>
+    <div class="w-28 h-28 mx-auto rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-6xl animate-bounce"><i class="fa-solid fa-ticket text-pink-300"></i></div>
     <div class="space-y-2">
-      <span class="inline-block text-xs font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full border border-emerald-400/30">Обновление</span>
-      <h2 class="text-3xl sm:text-4xl font-extrabold">Багаж улучшен! 🎉</h2>
-      <p class="text-slate-200">Для <b>TETIANA PRINKO</b> зарегистрированный багаж увеличен</p>
+      <span class="inline-block text-xs font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full border border-emerald-400/30">Новое</span>
+      <h2 class="text-3xl sm:text-4xl font-extrabold">Посадочные талоны готовы! ✈️</h2>
+      <p class="text-slate-200">Талоны на рейс Кишинёв → Будапешт уже доступны в разделе «Перелёт». Их можно открыть прямо на сайте.</p>
     </div>
-    <div class="flex items-center justify-center gap-4 text-4xl font-black">
-      <span class="text-slate-400 line-through decoration-rose-400">10 кг</span>
-      <i class="fa-solid fa-arrow-right text-pink-400 text-2xl"></i>
-      <span class="text-emerald-300">20 кг</span>
-    </div>
-    <button id="upg-ok" class="w-full bg-white text-slate-900 font-bold py-3.5 rounded-xl hover:bg-slate-100 transition">Отлично!</button>
+    <button id="upg-ok" class="w-full bg-white text-slate-900 font-bold py-3.5 rounded-xl hover:bg-slate-100 transition">Открыть талоны</button>
   </div>
 </div>
 
@@ -225,15 +224,15 @@ $('#logout').onclick = () => signOut(auth);
 
 
 /* ---------- One-time upgrade announcement (per user, per browser) ---------- */
-const UPG='bag20';
-const UPG_UNTIL=new Date('2026-12-15T12:00:00+02:00'); // stops showing after this moment
+const UPG='tickets1';
+const UPG_UNTIL=new Date('2026-12-15T00:00:00+02:00'); // stops showing after this moment
 function maybeShowUpgrade(u){
   if(Date.now()>=UPG_UNTIL) return;
   const k=`seen_${UPG}_${u.uid}`;
   try{ if(localStorage.getItem(k)) return }catch(e){ return }
   try{ localStorage.setItem(k,'1') }catch(e){ return } // marked as seen immediately, so a refresh never shows it again
   $('#upg').classList.remove('hidden'); document.body.style.overflow='hidden';
-  $('#upg-ok').onclick=()=>{ $('#upg').classList.add('hidden'); document.body.style.overflow='' };
+  $('#upg-ok').onclick=()=>{ $('#upg').classList.add('hidden'); document.body.style.overflow=''; go('flight') };
 }
 
 let built=false;
@@ -282,7 +281,7 @@ function build(){
   $('#checklist').innerHTML = CHECK.map(c=>`<label class="bg-slate-800 p-3 rounded-xl border border-slate-700 flex gap-2.5 cursor-pointer"><input type="checkbox" class="accent-emerald-500 mt-0.5">${c}</label>`).join('');
   $('#phones').innerHTML = PHONES.map(p=>`<a href="tel:${p[1]}" class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-4 hover:border-${p[3]}-400 transition"><div class="w-12 h-12 rounded-xl bg-${p[3]}-50 text-${p[3]}-600 flex items-center justify-center text-xl"><i class="fa-solid ${p[2]}"></i></div><div><span class="text-xs text-slate-500 block">${p[0]}</span><b class="text-2xl">${p[1]}</b></div></a>`).join('');
   for(const k in SOON){ const s=SOON[k]; $('#soon-'+k).innerHTML=`<div class="bg-white dark:bg-slate-900 p-10 rounded-2xl border border-slate-200 dark:border-slate-800 text-center space-y-3"><div class="w-20 h-20 bg-${s[1]}-50 text-${s[1]}-600 rounded-3xl flex items-center justify-center mx-auto text-3xl"><i class="fa-solid ${s[0]}"></i></div><h3 class="text-2xl font-black">${s[2]}</h3><p class="text-slate-500 text-sm">Скоро обновится</p></div>` }
-  renderGallery(); countdown(); setInterval(countdown,30000);
+  renderPasses(); renderGallery(); countdown(); setInterval(countdown,30000);
   go((location.hash||'#flight').slice(1));
 }
 
@@ -305,6 +304,75 @@ function countdown(){
   const v=[Math.floor(d/864e5),Math.floor(d%864e5/36e5),Math.floor(d%36e5/6e4)], l=['дней','часов','минут'];
   el.innerHTML = v.map((x,i)=>`<div class="bg-white/15 backdrop-blur rounded-xl py-2 text-center border border-white/10"><b class="text-2xl block">${x}</b><span class="text-[10px] uppercase tracking-wide text-slate-200">${l[i]}</span></div>`).join('')+'<div class="col-span-1 text-[11px] text-slate-200 self-center pl-1">до вылета</div>';
 }
+
+
+/* ---------- Boarding passes (opened inside the site) ---------- */
+const PASSES=[
+  {file:'BoardingCard_503278145_RMO_BUD.pdf', no:'503278145'},
+  {file:'BoardingCard_503278147_RMO_BUD.pdf', no:'503278147'}
+];
+function renderPasses(){
+  $('#passes').innerHTML = `<div class="blink bg-white dark:bg-slate-900 p-5 rounded-2xl border-2 border-pink-600 space-y-3">
+    <div><h3 class="font-bold text-lg flex items-center gap-2"><i class="fa-solid fa-passport text-pink-600"></i> Посадочные талоны <span class="blink-t text-[10px] bg-pink-600 text-white px-2 py-0.5 rounded-full uppercase tracking-wide">Готовы</span></h3>
+    <p class="text-xs text-slate-500">Кишинёв (RMO) → Будапешт (BUD) · 15 декабря · W4 2294</p></div>
+    <div class="grid sm:grid-cols-2 gap-3">`+PASSES.map((p,i)=>`
+      <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <div class="w-11 h-11 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-file-pdf"></i></div>
+        <div class="min-w-0 flex-1"><b class="block text-sm">Талон №${i+1}</b><span class="text-xs text-slate-500">...${p.no.slice(-3)}</span></div>
+        <button data-pass="${i}" class="bg-slate-900 dark:bg-pink-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Открыть</button>
+        <a href="${p.file}" download class="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200" title="Скачать"><i class="fa-solid fa-download"></i></a>
+      </div>`).join('')+`</div>
+    <p class="text-xs text-slate-500"><i class="fa-solid fa-circle-info"></i> Талоны на обратный рейс появятся после открытия регистрации.</p></div>`;
+}
+let pdfjsP=null, pvDoc=null, pvZoom=1, pvTok=0;
+function loadPdfJs(){
+  if(pdfjsP) return pdfjsP;
+  return pdfjsP=new Promise((res,rej)=>{
+    if(window.pdfjsLib) return res(window.pdfjsLib);
+    const sc=document.createElement('script');
+    sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    sc.onload=()=>{ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; res(pdfjsLib) };
+    sc.onerror=()=>{ pdfjsP=null; rej(new Error('pdfjs')) };
+    document.head.appendChild(sc);
+  });
+}
+async function drawPass(){
+  const tok=++pvTok, box=$('#pv-body');
+  if(!pvDoc) return;
+  box.innerHTML='';
+  const w=Math.min(box.clientWidth-24, 1000)*pvZoom, dpr=Math.min(window.devicePixelRatio||1,3);
+  for(let n=1;n<=pvDoc.numPages;n++){
+    const page=await pvDoc.getPage(n); if(tok!==pvTok) return;
+    const base=page.getViewport({scale:1}), vp=page.getViewport({scale:(w/base.width)*dpr});
+    const c=document.createElement('canvas');
+    c.width=Math.floor(vp.width); c.height=Math.floor(vp.height);
+    c.style.width=Math.floor(vp.width/dpr)+'px'; c.style.height=Math.floor(vp.height/dpr)+'px';
+    c.className='mx-auto mb-3 bg-white rounded-lg shadow-lg max-w-none';
+    box.appendChild(c);
+    await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    if(tok!==pvTok) return;
+  }
+}
+async function openPass(i){
+  const p=PASSES[i]; if(!p) return;
+  pvDoc=null; pvZoom=1; ++pvTok;
+  $('#pv-t').textContent=`Посадочный талон №${i+1}`;
+  $('#pv-dl').href=p.file;
+  $('#pv-body').innerHTML='<div class="text-white text-3xl mt-24"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+  $('#pv').classList.remove('hidden'); document.body.style.overflow='hidden';
+  try{
+    const lib=await loadPdfJs();
+    pvDoc=await lib.getDocument({url:p.file}).promise;
+    await drawPass();
+  }catch(e){
+    $('#pv-body').innerHTML=`<div class="text-white mt-20 space-y-3"><i class="fa-solid fa-triangle-exclamation text-3xl text-amber-400"></i><p>Не удалось показать талон.</p><a href="${p.file}" target="_blank" rel="noopener" class="inline-block bg-pink-600 px-4 py-2 rounded-lg font-bold text-sm">Открыть файл</a></div>`;
+  }
+}
+function closePass(){ ++pvTok; pvDoc=null; $('#pv').classList.add('hidden'); $('#pv-body').innerHTML=''; document.body.style.overflow='' }
+const zoom=d=>{ pvZoom=Math.max(1,Math.min(3,pvZoom+d)); drawPass() };
+$('#pv-x').onclick=closePass; $('#pv-zi').onclick=()=>zoom(.5); $('#pv-zo').onclick=()=>zoom(-.5);
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-pass]'); if(b) openPass(+b.dataset.pass) });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('#pv').classList.contains('hidden')) closePass() });
 
 /* ---------- Gallery ---------- */
 let open=false, cur=0;
