@@ -187,6 +187,20 @@
   </div>
 </div>
 
+<!-- Boarding pass viewer -->
+<div id="pv" class="hidden fixed inset-0 z-[65] bg-slate-950/95 backdrop-blur flex flex-col">
+  <div class="flex items-center justify-between gap-2 p-3 text-white border-b border-white/10">
+    <b id="pv-t" class="text-sm sm:text-base truncate"></b>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="pv-zo" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20" title="Уменьшить"><i class="fa-solid fa-minus"></i></button>
+      <button id="pv-zi" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20" title="Увеличить"><i class="fa-solid fa-plus"></i></button>
+      <a id="pv-dl" download class="h-9 px-3 rounded-lg bg-pink-600 hover:bg-pink-700 text-sm font-bold flex items-center gap-1.5"><i class="fa-solid fa-download"></i><span class="hidden sm:inline">Скачать</span></a>
+      <button id="pv-x" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20" title="Закрыть"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+  </div>
+  <div id="pv-body" class="flex-1 overflow-auto p-3 text-center"></div>
+</div>
+
 <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-4 py-2 rounded-xl shadow-lg opacity-0 pointer-events-none transition z-[60]"></div>
 
 <script type="module">
