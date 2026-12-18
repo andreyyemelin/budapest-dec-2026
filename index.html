@@ -157,7 +157,18 @@
     </section>
 
     <!-- WIFI -->
-    <section data-tab="internet" class="hidden"><div id="soon-internet"></div></section>
+    <section data-tab="internet" class="hidden">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center text-xl"><i class="fa-solid fa-wifi"></i></div>
+          <div><h3 class="font-bold text-lg">Wi-Fi в квартире</h3><p class="text-xs text-slate-500">Нажмите на поле, чтобы скопировать</p></div>
+        </div>
+        <button data-copy="Vodafone-D59B" class="w-full text-left bg-slate-50 dark:bg-slate-800 p-4 rounded-xl flex items-center justify-between hover:ring-2 hover:ring-indigo-400 transition">
+          <div><span class="text-xs text-slate-500 font-semibold block">Сеть</span><b class="text-xl break-all">Vodafone-D59B</b></div><i class="fa-solid fa-copy text-slate-400"></i></button>
+        <button data-copy="KLjpF6DbGcJt36Jm" class="w-full text-left bg-slate-50 dark:bg-slate-800 p-4 rounded-xl flex items-center justify-between hover:ring-2 hover:ring-indigo-400 transition">
+          <div><span class="text-xs text-slate-500 font-semibold block">Пароль</span><b class="text-xl font-mono tracking-wide break-all">KLjpF6DbGcJt36Jm</b></div><i class="fa-solid fa-copy text-slate-400"></i></button>
+      </div>
+    </section>
     <!-- PHONES -->
     <section data-tab="phones" class="hidden space-y-4">
       <div class="grid sm:grid-cols-2 gap-3" id="phones"></div>
@@ -243,7 +254,7 @@ const LINKS=[['fa-compass','blue','Инфо о Будапеште','https://www.
 const RULES=[['fa-users','Максимум 6 гостей'],['fa-ban-smoking','Курение запрещено'],['fa-paw','Без питомцев'],['fa-volume-xmark','Тишина 22:00–08:00'],['fa-champagne-glasses','Вечеринки запрещены'],['fa-camera-retro','Без фотосъёмки']];
 const CHECK=['Выключите весь свет','Заприте дверь','Верните пульт от гаража в квартиру'];
 const PHONES=[['Единый номер экстренных служб','112','fa-triangle-exclamation','rose'],['Скорая помощь','104','fa-truck-medical','rose'],['Полиция','107','fa-shield','blue'],['Пожарная служба','105','fa-fire-extinguisher','amber']];
-const SOON={internet:['fa-wifi','indigo','Интернет & Wi-Fi']};
+const SOON={};
 const N=22, name=i=>String(i+1).padStart(3,'0')+'.png';
 
 /* ---------- Build ---------- */
@@ -287,6 +298,7 @@ document.addEventListener('click',e=>{
 
 /* ---------- Countdown ---------- */
 const TIMERS=[
+  {label:'До открытия регистрации',sub:'21 дек · 15:35',at:'2026-12-21T15:35:00+01:00',done:'✅ Регистрация открыта'},
   {label:'До вылета домой',sub:'22 дек · 15:35 · W4 2293',at:'2026-12-22T15:35:00+01:00',done:'✈️ Счастливого пути домой!'}
 ];
 function countdown(){
