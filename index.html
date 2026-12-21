@@ -25,6 +25,7 @@
 @keyframes pg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
 @keyframes ps{0%{left:-70%}55%,100%{left:130%}}
 @keyframes pf{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-8deg)}}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .fade{animation:f .25s ease}@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media print{.no-print{display:none!important}}
 </style>
@@ -74,9 +75,41 @@
   </nav>
 
   <main class="max-w-5xl mx-auto px-4 py-6 flex-1 w-full">
+    <div id="hostmsg" class="hidden mb-5 rounded-2xl border-2 border-rose-400 bg-white dark:bg-slate-900 overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-5 py-3 bg-rose-600 text-white">
+        <b class="text-sm flex items-center gap-2"><i class="fa-brands fa-airbnb"></i> Сообщение от Airbnb · Catherine &amp; Lowell</b>
+        <button id="hostmsg-t" class="text-xs font-bold bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg shrink-0">Читать полностью</button>
+      </div>
+      <div id="hostmsg-b" class="clamp px-5 py-4 text-sm leading-relaxed text-slate-700 dark:text-slate-200" style="white-space:pre-line">-----Это АВТОМАТИЧЕСКОЕ сообщение. Не обращайте внимания на первую часть, если вы уже сообщили нам о времени своего отъезда. Спасибо! -----
+
+Здравствуйте, Андрей!
+
+Надеюсь, у вас всё в порядке и вы прекрасно провели время в Будапеште, а также вам понравилось проживание в нашем доме😊
+
+Могу я спросить, В КАКОЕ ВРЕМЯ вы планируете выехать завтра утром? Это поможет нам согласовать с нашей командой уборщиков. Самое позднее время выезда — 10:00.
+Обратите внимание, что, если вам нужно выехать позже, сообщите нам об этом заранее. За несогласованный поздний выезд может взиматься дополнительная плата, так как наша команда уборщиков работает по плотному графику, чтобы подготовить квартиру для прибывающих гостей.
+
+💡Перед выездом, пожалуйста, выполните следующие действия, чтобы запереть квартиру:
+1. Изнутри нажмите кнопку разблокировки на кодовом замке.
+2. Аккуратно закройте дверь.
+3. Затем нажмите символ замка, пока не услышите отчетливый щелчок — это означает, что дверь надежно заперта.
+4. Перед уходом еще раз убедитесь, что дверь правильно заперта.
+
+🛄 Пожалуйста, также не забудьте тщательно собрать ВСЕ свои личные вещи.
+
+Обратите внимание, что без предварительного уведомления любые предметы, оставленные в апартаментах после времени убытия (10:00), будут обработаны и утилизированы нашей командой уборщиков. Мы не несем ответственности за любые оставленные вещи.
+Если во время вашего пребывания что-либо было случайно повреждено, пожалуйста, сообщите нам об этом до выезда, чтобы мы могли подготовить квартиру для следующих гостей.
+
+Благодарим за понимание и содействие.
+
+С уважением,
+Кэтрин и Лоуэлл</div>
+    </div>
+    
 
     <!-- FLIGHT -->
     <section data-tab="flight" class="space-y-5 fade">
+      <div id="passes"></div>
       <div class="grid sm:grid-cols-2 gap-4">
         <button data-copy="OV9Y4B" class="text-left bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between hover:border-pink-400 transition">
           <div><span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">PNR · нажмите, чтобы скопировать</span><span class="text-2xl font-black tracking-wider">OV9Y4B</span></div>
@@ -199,6 +232,20 @@
   </div>
 </div>
 
+<!-- Boarding pass viewer -->
+<div id="pv" class="hidden fixed inset-0 z-[65] bg-slate-950/95 backdrop-blur flex flex-col">
+  <div class="flex items-center justify-between gap-2 p-3 text-white border-b border-white/10">
+    <b id="pv-t" class="text-sm sm:text-base truncate"></b>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="pv-zo" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20" title="Уменьшить"><i class="fa-solid fa-minus"></i></button>
+      <button id="pv-zi" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20" title="Увеличить"><i class="fa-solid fa-plus"></i></button>
+      <a id="pv-dl" download class="h-9 px-3 rounded-lg bg-pink-600 hover:bg-pink-700 text-sm font-bold flex items-center gap-1.5"><i class="fa-solid fa-download"></i><span class="hidden sm:inline">Скачать</span></a>
+      <button id="pv-x" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20" title="Закрыть"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+  </div>
+  <div id="pv-body" class="flex-1 overflow-auto p-3 text-center"></div>
+</div>
+
 <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-4 py-2 rounded-xl shadow-lg opacity-0 pointer-events-none transition z-[60]"></div>
 
 <script type="module">
@@ -280,7 +327,7 @@ function build(){
   $('#checklist').innerHTML = CHECK.map(c=>`<label class="bg-slate-800 p-3 rounded-xl border border-slate-700 flex gap-2.5 cursor-pointer"><input type="checkbox" class="accent-emerald-500 mt-0.5">${c}</label>`).join('');
   $('#phones').innerHTML = PHONES.map(p=>`<a href="tel:${p[1]}" class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-4 hover:border-${p[3]}-400 transition"><div class="w-12 h-12 rounded-xl bg-${p[3]}-50 text-${p[3]}-600 flex items-center justify-center text-xl"><i class="fa-solid ${p[2]}"></i></div><div><span class="text-xs text-slate-500 block">${p[0]}</span><b class="text-2xl">${p[1]}</b></div></a>`).join('');
   for(const k in SOON){ const s=SOON[k]; $('#soon-'+k).innerHTML=`<div class="bg-white dark:bg-slate-900 p-10 rounded-2xl border border-slate-200 dark:border-slate-800 text-center space-y-3"><div class="w-20 h-20 bg-${s[1]}-50 text-${s[1]}-600 rounded-3xl flex items-center justify-center mx-auto text-3xl"><i class="fa-solid ${s[0]}"></i></div><h3 class="text-2xl font-black">${s[2]}</h3><p class="text-slate-500 text-sm">Скоро обновится</p></div>` }
-  renderGallery(); countdown(); setInterval(countdown,30000);
+  renderPasses(); renderGallery(); countdown(); updateHostMsg(); setInterval(updateHostMsg,30000); setInterval(countdown,30000);
   go((location.hash||'#flight').slice(1));
 }
 
@@ -289,7 +336,7 @@ function go(id){
   if(!TABS.some(t=>t[0]===id)) id='flight';
   $$('[data-tab]').forEach(s=>{ const on=s.dataset.tab===id; s.classList.toggle('hidden',!on); if(on){s.classList.remove('fade');void s.offsetWidth;s.classList.add('fade')} });
   $$('.tab').forEach(b=>{ const on=b.dataset.go===id; b.classList.toggle('bg-pink-600',on); b.classList.toggle('text-white',on); b.classList.toggle('text-slate-400',!on) });
-  history.replaceState(null,'','#'+id); scrollTo({top:0});
+  history.replaceState(null,'','#'+id); curTab=id; setHostExpanded(id==='hotel'); updateHostMsg(); scrollTo({top:0});
 }
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]'); if(g) go(g.dataset.go);
@@ -311,6 +358,81 @@ function countdown(){
   }).join('');
 }
 
+
+/* ---------- Boarding passes (opened inside the site) ---------- */
+const PASSES=[
+  {name:'TETIANA PRINKO', file:'TETIANA PRINKO.pdf'},
+  {name:'YURII PRINKO', file:'YURII PRINKO.pdf'}
+];
+const purl=f=>encodeURI(f);
+function renderPasses(){
+  $('#passes').innerHTML = `<div class="blink bg-white dark:bg-slate-900 p-5 rounded-2xl border-2 border-pink-600 space-y-3">
+    <div><h3 class="font-bold text-lg flex items-center gap-2"><i class="fa-solid fa-passport text-pink-600"></i> Посадочные талоны <span class="blink-t text-[10px] bg-pink-600 text-white px-2 py-0.5 rounded-full uppercase tracking-wide">Готовы</span></h3>
+    <p class="text-xs text-slate-500">Будапешт (BUD) → Кишинёв (RMO) · 22 декабря · W4 2293</p></div>
+    <div class="grid sm:grid-cols-2 gap-3">`+PASSES.map((p,i)=>`
+      <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <div class="w-11 h-11 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-file-pdf"></i></div>
+        <div class="min-w-0 flex-1"><b class="block text-sm truncate">${p.name}</b><span class="text-xs text-slate-500">Посадочный талон</span></div>
+        <button data-pass="${i}" class="bg-slate-900 dark:bg-pink-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Открыть</button>
+        <a href="${purl(p.file)}" download class="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200" title="Скачать"><i class="fa-solid fa-download"></i></a>
+      </div>`).join('')+`</div></div>`;
+}
+let pdfjsP=null, pvDoc=null, pvZoom=1, pvTok=0;
+function loadPdfJs(){
+  if(pdfjsP) return pdfjsP;
+  return pdfjsP=new Promise((res,rej)=>{
+    if(window.pdfjsLib) return res(window.pdfjsLib);
+    const sc=document.createElement('script');
+    sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    sc.onload=()=>{ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; res(pdfjsLib) };
+    sc.onerror=()=>{ pdfjsP=null; rej(new Error('pdfjs')) };
+    document.head.appendChild(sc);
+  });
+}
+async function drawPass(){
+  const tok=++pvTok, box=$('#pv-body');
+  if(!pvDoc) return;
+  box.innerHTML='';
+  const w=Math.min(box.clientWidth-24, 1000)*pvZoom, dpr=Math.min(window.devicePixelRatio||1,3);
+  for(let n=1;n<=pvDoc.numPages;n++){
+    const page=await pvDoc.getPage(n); if(tok!==pvTok) return;
+    const base=page.getViewport({scale:1}), vp=page.getViewport({scale:(w/base.width)*dpr});
+    const c=document.createElement('canvas');
+    c.width=Math.floor(vp.width); c.height=Math.floor(vp.height);
+    c.style.width=Math.floor(vp.width/dpr)+'px'; c.style.height=Math.floor(vp.height/dpr)+'px';
+    c.className='mx-auto mb-3 bg-white rounded-lg shadow-lg max-w-none';
+    box.appendChild(c);
+    await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    if(tok!==pvTok) return;
+  }
+}
+async function openPass(i){
+  const p=PASSES[i]; if(!p) return;
+  pvDoc=null; pvZoom=1; ++pvTok;
+  $('#pv-t').textContent=p.name;
+  $('#pv-dl').href=purl(p.file);
+  $('#pv-body').innerHTML='<div class="text-white text-3xl mt-24"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+  $('#pv').classList.remove('hidden'); document.body.style.overflow='hidden';
+  try{
+    const lib=await loadPdfJs();
+    pvDoc=await lib.getDocument({url:purl(p.file)}).promise;
+    await drawPass();
+  }catch(e){
+    $('#pv-body').innerHTML=`<div class="text-white mt-20 space-y-3"><i class="fa-solid fa-triangle-exclamation text-3xl text-amber-400"></i><p>Не удалось показать талон.</p><a href="${purl(p.file)}" target="_blank" rel="noopener" class="inline-block bg-pink-600 px-4 py-2 rounded-lg font-bold text-sm">Открыть файл</a></div>`;
+  }
+}
+function closePass(){ ++pvTok; pvDoc=null; $('#pv').classList.add('hidden'); $('#pv-body').innerHTML=''; document.body.style.overflow='' }
+const zoom=d=>{ pvZoom=Math.max(1,Math.min(3,pvZoom+d)); drawPass() };
+$('#pv-x').onclick=closePass; $('#pv-zi').onclick=()=>zoom(.5); $('#pv-zo').onclick=()=>zoom(-.5);
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-pass]'); if(b) openPass(+b.dataset.pass) });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('#pv').classList.contains('hidden')) closePass() });
+
+/* ---------- Airbnb host message: top of every tab until HOST_UNTIL, afterwards only in the apartment tab ---------- */
+const HOST_UNTIL=new Date('2026-12-22T13:00:00+02:00');
+let curTab='flight';
+function setHostExpanded(on){ $('#hostmsg-b').classList.toggle('clamp',!on); $('#hostmsg-t').textContent=on?'Свернуть':'Читать полностью' }
+function updateHostMsg(){ $('#hostmsg').classList.toggle('hidden', !(Date.now()<HOST_UNTIL || curTab==='hotel')) }
+$('#hostmsg-t').onclick=()=>setHostExpanded($('#hostmsg-b').classList.contains('clamp'));
 
 /* ---------- Gallery ---------- */
 let open=false, cur=0;
